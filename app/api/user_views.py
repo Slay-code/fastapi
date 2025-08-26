@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
 from core.models import SessionDep, User
@@ -61,3 +61,20 @@ async def get_all_users(
     query = select(User).order_by(User.id)
     res = await session.execute(query)
     return res.scalars().all()
+
+
+@router.delete('/{user_id}')
+async def delete_user(session: SessionDep, user_id: int, super_user: UserSchema = Depends(get_super_user)):
+    user = await session.get(User, user_id)
+    if not super_user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='No permission to delete this post'
+        )
+    await session.delete(user)
+    await session.commit()
+    
+    return {
+        'success': True,
+        'message': 'User deleted'
+    }

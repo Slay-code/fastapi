@@ -23,6 +23,11 @@ class UserResponse(BaseModel):
     time_register: datetime
     
     
+class UserPostResponse(BaseModel):
+    id: int
+    username: str
+    
+    
 class TokenInfo(BaseModel):
     access_token: str
     refresh_token: str
